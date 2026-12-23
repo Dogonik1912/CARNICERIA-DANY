@@ -41,6 +41,11 @@ export default async function handler(req,res){
       return res.status(201).json({product:result.rows[0],message:'Producto agregado con precio vigente.'});
     }
     if(!uuid(body.id))return res.status(400).json({error:'Producto inválido.'});
+    if(body.action==='activate'){
+      const result=await client.query(`UPDATE public.products SET is_active=true,updated_at=now() WHERE id=$1::uuid RETURNING id`,[body.id]);
+      if(!result.rowCount)return res.status(404).json({error:'No se encontró el producto.'});
+      return res.status(200).json({message:'Producto activado.'});
+    }
     if(body.action==='archive'){
       const result=await client.query(`UPDATE public.products SET is_active=false,updated_at=now() WHERE id=$1::uuid RETURNING id`,[body.id]);
       if(!result.rowCount)return res.status(404).json({error:'No se encontró el producto.'});
