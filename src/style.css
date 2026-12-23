@@ -41,3 +41,23 @@
   .hero-brand-first .hero h1,.hero-brand-first h1{font-size:38px}
   .hero-brand-first .hero-actions{width:100%}
 }
+
+
+/* Mobile-first sizing for the brand logo above the welcome message. */
+@media(max-width:600px){
+  .hero.hero-brand-first{padding:12px 14px 28px;gap:10px}
+  .hero-brand-first .hero-copy{width:100%;min-width:0}
+  .hero-brand-first .hero-logo{width:100%;margin:0 auto 8px;padding:0;min-height:0}
+  .hero-brand-first .hero-logo img{
+    width:100%;
+    max-width:420px;
+    height:auto;
+    max-height:clamp(250px,42svh,340px);
+    object-fit:contain;
+    object-position:center;
+    margin:0 auto;
+  }
+  .hero-brand-first .eyebrow{font-size:10px;letter-spacing:.08em}
+  .hero-brand-first h1{font-size:clamp(30px,8vw,37px);line-height:1.12;margin:9px 0}
+  .hero-brand-first .hero-copy>p{font-size:13px;line-height:1.55}
+}
