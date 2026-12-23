@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "CARNICERÍA DANY CAMPO VERDE",
+  "short_name": "Carnicería Dany",
+  "description": "Tienda y gestión de pedidos de Carnicería Dany Campo Verde.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffdfb",
+  "theme_color": "#7d174d",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
