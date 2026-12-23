@@ -30,7 +30,8 @@ export default async function handler(req,res){
       const price=Number(body.pricePerKg);
       if(name.length<2||!uuid(body.categoryId)||!Number.isFinite(price)||price<=0||price>100000000)return res.status(400).json({error:'Completá nombre, categoría y precio válido.'});
       const image=body.imageUrl?String(body.imageUrl).trim():null;
-      if(image&&(!/^https:\/\//i.test(image)||image.length>2048))return res.status(400).json({error:'La imagen debe tener una dirección HTTPS válida.'});
+      const validImage=image&&((/^https:\/\//i.test(image)&&image.length<=2048)||(/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(image)&&image.length<=1200000));
+      if(image&&!validImage)return res.status(400).json({error:'La foto debe ser HTTPS o una imagen comprimida válida de hasta 1,2 MB.'});
       const cat=await client.query('SELECT id FROM public.product_categories WHERE id=$1::uuid AND is_active=true',[body.categoryId]);
       if(!cat.rowCount)return res.status(400).json({error:'La categoría no está disponible.'});
       const result=await client.query(
@@ -58,7 +59,8 @@ export default async function handler(req,res){
     if(categoryId&&!uuid(categoryId))return res.status(400).json({error:'Categoría inválida.'});
     if(categoryId){const category=await client.query('SELECT id FROM public.product_categories WHERE id=$1::uuid AND is_active=true',[categoryId]);if(!category.rowCount)return res.status(400).json({error:'La categoría no está disponible.'});}
     const image=body.imageUrl?String(body.imageUrl).trim():null;
-    if(image&&(!/^https:\/\//i.test(image)||image.length>2048))return res.status(400).json({error:'La imagen debe tener una dirección HTTPS válida.'});
+    const validImage=image&&((/^https:\/\//i.test(image)&&image.length<=2048)||(/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(image)&&image.length<=1200000));
+    if(image&&!validImage)return res.status(400).json({error:'La foto debe ser HTTPS o una imagen comprimida válida de hasta 1,2 MB.'});
     const description=typeof body.description==='string'?body.description.trim().slice(0,500):'';
     const result=await client.query(
       `UPDATE public.products SET name=$2,price_per_kg=$3,
