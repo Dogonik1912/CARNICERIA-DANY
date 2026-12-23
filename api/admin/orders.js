@@ -51,19 +51,19 @@ export default async function handler(req, res) {
       const result = await client.query(
         `UPDATE public.orders SET status='accepted', pickup_date=$2::date, pickup_starts_at=$3::time,
            pickup_ends_at=$4::time, subtotal=$5, admin_note=$6, reviewed_by=$7, reviewed_at=now(), updated_at=now()
-         WHERE id=$1::uuid RETURNING id, order_number, customer_name, customer_phone, subtotal, pickup_date, pickup_starts_at, pickup_ends_at`,
+         WHERE id=$1::uuid AND status='pending' RETURNING id, order_number, customer_name, customer_phone, subtotal, pickup_date, pickup_starts_at, pickup_ends_at`,
         [id, pickupDate, pickupStartsAt, pickupEndsAt, amount, typeof adminNote === 'string' ? adminNote.trim().slice(0,1000) : null, identity.userId],
       );
-      if (!result.rowCount) return res.status(404).json({ error: 'No se encontró el pedido.' });
+      if (!result.rowCount) return res.status(409).json({ error: 'El pedido ya no está pendiente o no existe.' });
       return res.status(200).json({ order: result.rows[0], message: 'Pedido marcado como listo para retirar.' });
     }
     if (action === 'reject') {
       const result = await client.query(
         `UPDATE public.orders SET status='rejected', admin_note=$2, reviewed_by=$3, reviewed_at=now(), updated_at=now()
-         WHERE id=$1::uuid RETURNING id, order_number`,
+         WHERE id=$1::uuid AND status='pending' RETURNING id, order_number`,
         [id, typeof adminNote === 'string' ? adminNote.trim().slice(0,1000) : null, identity.userId],
       );
-      if (!result.rowCount) return res.status(404).json({ error: 'No se encontró el pedido.' });
+      if (!result.rowCount) return res.status(409).json({ error: 'El pedido ya no está pendiente o no existe.' });
       return res.status(200).json({ order: result.rows[0], message: 'Pedido rechazado.' });
     }
     return res.status(400).json({ error: 'Acción no válida.' });
