@@ -61,3 +61,13 @@
   .hero-brand-first h1{font-size:clamp(30px,8vw,37px);line-height:1.12;margin:9px 0}
   .hero-brand-first .hero-copy>p{font-size:13px;line-height:1.55}
 }
+
+
+/* Store address shown below the brand image and again in the footer. */
+.store-address{font-size:12px;line-height:1.5;color:var(--muted);text-align:center;margin:0 auto}
+.hero-brand-first .hero-address{margin:-2px auto 12px;font-weight:700;color:var(--wine)}
+footer .footer-address{max-width:310px;font-size:11px}
+@media(max-width:600px){
+  .hero-brand-first .hero-address{font-size:11px;margin:0 auto 10px;padding:0 5px}
+  footer .footer-address{grid-column:1/-1;max-width:none;text-align:left;font-size:10px}
+}
