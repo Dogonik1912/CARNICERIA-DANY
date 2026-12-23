@@ -25,3 +25,19 @@
 @media(min-width:851px){.hero{grid-template-columns:.88fr 1.12fr;gap:34px}.hero-photo{min-height:0;padding:12px}.hero-photo>img{max-height:520px;width:100%;object-fit:contain}.photo-tag{margin:0 8px 8px}}
 @media(min-width:601px) and (max-width:850px){.hero-photo{padding:8px}.hero-photo>img{max-height:430px}}
 @media(max-width:600px){.hero{gap:18px}.hero-photo{padding:8px}.hero-photo>img{max-height:390px;width:100%;object-fit:contain}.photo-tag{margin:0 8px 8px}}
+
+
+/* Storefront brand-first hero: logo leads the page before the welcome heading. */
+.hero.hero-brand-first{grid-template-columns:1fr;max-width:1040px;padding-top:26px;gap:22px}
+.hero-brand-first .hero-copy{text-align:center;display:flex;flex-direction:column;align-items:center}
+.hero-brand-first .hero-logo{width:100%;display:flex;justify-content:center;align-items:center;margin:0 auto 14px}
+.hero-brand-first .hero-logo img{display:block;width:min(100%,680px);height:auto;max-height:390px;object-fit:contain}
+.hero-brand-first .hero-copy>p{margin-left:auto;margin-right:auto}
+.hero-brand-first .hero-actions,.hero-brand-first .hero-points{justify-content:center}
+@media(max-width:600px){
+  .hero.hero-brand-first{padding:18px 18px 32px;gap:12px}
+  .hero-brand-first .hero-logo{margin-bottom:10px}
+  .hero-brand-first .hero-logo img{width:100%;max-height:290px}
+  .hero-brand-first .hero h1,.hero-brand-first h1{font-size:38px}
+  .hero-brand-first .hero-actions{width:100%}
+}
