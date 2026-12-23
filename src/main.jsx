@@ -1,4 +1,4 @@
-import React,{useMemo,useState} from 'react';
+import React,{useEffect,useMemo,useState} from 'react';
 import{createRoot}from'react-dom/client';
 import{ArrowRight,Beef,Check,Clock3,Menu,Minus,Plus,Search,ShoppingCart,ShoppingBag,Truck,X,Sparkles,Share2}from'lucide-react';
 import'./style.css';
