@@ -3,7 +3,7 @@ import{createRoot}from'react-dom/client';
 import{ArrowRight,Beef,Check,Clock3,Menu,Minus,Plus,Search,ShoppingCart,ShoppingBag,Truck,X,Sparkles,Share2}from'lucide-react';
 import'./style.css';
 const PHONE='5493885184499',LOGO='https://raw.githubusercontent.com/Dogonik1912/CARNICERIA-DANY/main/IMG_20261223_011944.jpg';
-const products=[
+const demoProducts=[
 ['Asado','Vacuno',14500],['Vacío','Vacuno',16000],['Matambre','Vacuno',15500],['Tapa de asado','Vacuno',13500],['Costilla','Vacuno',13000],['Bife de chorizo','Vacuno',18000],['Lomo','Vacuno',21000],['Cuadril','Vacuno',16500],['Nalga','Vacuno',17000],['Bola de lomo','Vacuno',15500],['Cuadrada','Vacuno',15000],['Peceto','Vacuno',17500],['Paleta','Vacuno',12500],['Roast beef','Vacuno',12000],['Aguja','Vacuno',11500],['Falda','Vacuno',10500],['Osobuco','Vacuno',9500],['Carne picada','Vacuno',11000],
 ['Pollo entero','Pollo',4500],['Pechuga','Pollo',8500],['Pata y muslo','Pollo',5000],['Alitas','Pollo',4000],['Supremas','Pollo',9000],['Menudos','Pollo',2500],
 ['Costeleta de cerdo','Cerdo',9500],['Bondiola','Cerdo',11000],['Pechito de cerdo','Cerdo',9000],['Matambre de cerdo','Cerdo',12000],['Carré','Cerdo',10000],['Panceta','Cerdo',12500],['Pulpa de cerdo','Cerdo',9500],
@@ -11,7 +11,7 @@ const products=[
 ].map(([name,category,price])=>({name,category,price}));
 const cats=['Todos','Vacuno','Pollo','Cerdo','Elaborados'],money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n),wa=t=>'https://wa.me/'+PHONE+'?text='+encodeURIComponent(t);
 function App(){
-const[cat,setCat]=useState('Todos'),[q,setQ]=useState(''),[cart,setCart]=useState({}),[drawer,setDrawer]=useState(false),[name,setName]=useState(''),[note,setNote]=useState(''),[menu,setMenu]=useState(false);
+const[products,setProducts]=useState(demoProducts),[cat,setCat]=useState('Todos'),[q,setQ]=useState(''),[cart,setCart]=useState({}),[drawer,setDrawer]=useState(false),[name,setName]=useState(''),[note,setNote]=useState(''),[menu,setMenu]=useState(false);\nuseEffect(()=>{let active=true;fetch('/api/products').then(r=>{if(!r.ok)throw new Error('catalog unavailable');return r.json()}).then(data=>{if(active&&Array.isArray(data.products)&&data.products.length)setProducts(data.products)}).catch(()=>{});return()=>{active=false}},[]);
 const shown=useMemo(()=>products.filter(p=>(cat==='Todos'||p.category===cat)&&p.name.toLowerCase().includes(q.toLowerCase())),[cat,q]);
 const count=Object.values(cart).reduce((a,b)=>a+b,0),total=products.reduce((a,p)=>a+(cart[p.name]||0)*p.price,0);
 const change=(n,d)=>setCart(old=>{const x={...old};x[n]=Math.max(0,(x[n]||0)+d);if(!x[n])delete x[n];return x});
