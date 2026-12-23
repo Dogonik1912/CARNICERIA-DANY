@@ -34,6 +34,8 @@ export default async function handler(req,res) {
     if(decision==='approve') {
       const user=await client.query('SELECT "emailVerified" FROM neon_auth."user" WHERE id=$1::uuid',[row.auth_user_id]);
       if(!user.rowCount||!user.rows[0].emailVerified) { await client.query('ROLLBACK'); return res.status(409).json({error:'El usuario todavía no verificó su correo.'}); }
+      const existingAdmin=await client.query("SELECT auth_user_id FROM public.user_profiles WHERE role='admin' AND is_active=true AND auth_user_id<>$1 LIMIT 1",[row.auth_user_id]);
+      if(existingAdmin.rowCount){await client.query('ROLLBACK');return res.status(409).json({error:'Ya existe un administrador activo. La única cuenta administrativa adicional a Owner será la de Dany.'});}
       await client.query(
         `INSERT INTO public.user_profiles(auth_user_id,email,display_name,role,is_active)
          VALUES($1,$2,$3,'admin',true)
