@@ -35,10 +35,10 @@ export default async function handler(req,res){
       if(!cat.rowCount)return res.status(400).json({error:'La categoría no está disponible.'});
       const result=await client.query(
         `INSERT INTO public.products(category_id,name,description,price_per_kg,image_url,is_active,is_demo_price,sort_order)
-         VALUES($1::uuid,$2,$3,$4,$5,true,false,COALESCE((SELECT MAX(sort_order)+1 FROM public.products),0))
+         VALUES($1::uuid,$2,$3,$4,$5,true,$6,COALESCE((SELECT MAX(sort_order)+1 FROM public.products),0))
          RETURNING id,name,price_per_kg,is_demo_price`,
-        [body.categoryId,name,typeof body.description==='string'?body.description.trim().slice(0,500):null,price,image]);
-      return res.status(201).json({product:result.rows[0],message:'Producto agregado con precio vigente.'});
+        [body.categoryId,name,typeof body.description==='string'?body.description.trim().slice(0,500):null,price,image,body.isDemoPrice===true]);
+      return res.status(201).json({product:result.rows[0],message:body.isDemoPrice===true?'Producto agregado con precio de demostración. Actualizalo antes de vender.':'Producto agregado con precio vigente.'});
     }
     if(!uuid(body.id))return res.status(400).json({error:'Producto inválido.'});
     if(body.action==='activate'){
@@ -54,10 +54,18 @@ export default async function handler(req,res){
     const name=typeof body.name==='string'?body.name.trim().slice(0,120):'';
     const price=Number(body.pricePerKg);
     if(name.length<2||!Number.isFinite(price)||price<=0||price>100000000)return res.status(400).json({error:'Nombre y precio deben ser válidos.'});
+    const categoryId=body.categoryId||null;
+    if(categoryId&&!uuid(categoryId))return res.status(400).json({error:'Categoría inválida.'});
+    if(categoryId){const category=await client.query('SELECT id FROM public.product_categories WHERE id=$1::uuid AND is_active=true',[categoryId]);if(!category.rowCount)return res.status(400).json({error:'La categoría no está disponible.'});}
+    const image=body.imageUrl?String(body.imageUrl).trim():null;
+    if(image&&(!/^https:\/\//i.test(image)||image.length>2048))return res.status(400).json({error:'La imagen debe tener una dirección HTTPS válida.'});
+    const description=typeof body.description==='string'?body.description.trim().slice(0,500):'';
     const result=await client.query(
-      `UPDATE public.products SET name=$2,price_per_kg=$3,is_demo_price=false,updated_at=now()
+      `UPDATE public.products SET name=$2,price_per_kg=$3,
+       description=$4,image_url=$5,category_id=COALESCE($6::uuid,category_id),
+       is_demo_price=CASE WHEN $7 THEN is_demo_price ELSE false END,updated_at=now()
        WHERE id=$1::uuid RETURNING id,name,price_per_kg,is_demo_price`,
-      [body.id,name,price]);
+      [body.id,name,price,description||null,image,categoryId,body.keepDemoPrice===true]);
     if(!result.rowCount)return res.status(404).json({error:'No se encontró el producto.'});
     return res.status(200).json({product:result.rows[0],message:'Precio actualizado.'});
   }catch(error){
