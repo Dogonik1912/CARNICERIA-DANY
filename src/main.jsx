@@ -11,7 +11,8 @@ const demoProducts=[
 ].map(([name,category,price])=>({name,category,price}));
 const cats=['Todos','Vacuno','Pollo','Cerdo','Elaborados'],money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n),wa=t=>'https://wa.me/'+PHONE+'?text='+encodeURIComponent(t);
 function App(){
-const[products,setProducts]=useState(demoProducts),[cat,setCat]=useState('Todos'),[q,setQ]=useState(''),[cart,setCart]=useState({}),[drawer,setDrawer]=useState(false),[name,setName]=useState(''),[note,setNote]=useState(''),[menu,setMenu]=useState(false);\nuseEffect(()=>{let active=true;fetch('/api/products').then(r=>{if(!r.ok)throw new Error('catalog unavailable');return r.json()}).then(data=>{if(active&&Array.isArray(data.products)&&data.products.length)setProducts(data.products)}).catch(()=>{});return()=>{active=false}},[]);
+const[products,setProducts]=useState(demoProducts),[cat,setCat]=useState('Todos'),[q,setQ]=useState(''),[cart,setCart]=useState({}),[drawer,setDrawer]=useState(false),[name,setName]=useState(''),[note,setNote]=useState(''),[menu,setMenu]=useState(false);
+useEffect(()=>{let active=true;fetch('/api/products').then(r=>{if(!r.ok)throw new Error('catalog unavailable');return r.json()}).then(data=>{if(active&&Array.isArray(data.products)&&data.products.length)setProducts(data.products)}).catch(()=>{});return()=>{active=false}},[]);
 const shown=useMemo(()=>products.filter(p=>(cat==='Todos'||p.category===cat)&&p.name.toLowerCase().includes(q.toLowerCase())),[cat,q]);
 const count=Object.values(cart).reduce((a,b)=>a+b,0),total=products.reduce((a,p)=>a+(cart[p.name]||0)*p.price,0);
 const change=(n,d)=>setCart(old=>{const x={...old};x[n]=Math.max(0,(x[n]||0)+d);if(!x[n])delete x[n];return x});
